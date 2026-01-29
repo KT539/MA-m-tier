@@ -4,7 +4,10 @@
 - Kilian Testard
 - Niels Delafontaine
 - Julie Rossi
-- Edward Stewart 
+- Edward Stewart
+
+## Wiki
+- Le lien vers le Wiki contenant la documentation du projet est le suivant : https://github.com/KT539/MA-metier/wiki
 
 ## Description 
 - Cette application éducative : Jeux Logico-mathématiques propose des exercices interactifs destinés aux élèves de l'école d'Echallens afin de les accompagner dans l'apprentissage de notions fondamentales à travers une interface adaptée et ludique.
