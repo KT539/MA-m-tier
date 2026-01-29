@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <title>Espace Élève</title>
+    <link rel="stylesheet" href="/CSS/style.css">
+    <style>
+        .student-grid {
+            display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 20px;
+        }
+        .student-slot {
+            width: 220px; padding: 15px;
+            display: flex; flex-direction: column; align-items: center;
+            border: 2px solid #ddd; border-radius: 15px; background-color: white;
+            text-align: center; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .student-slot:hover { transform: scale(1.05); border-color: #4CAF50; background-color: #f9fff9; }
+        .student-slot img {
+            width: 200px; height: 200px; object-fit: contain; margin-bottom: 10px;
+        }
+        .student-slot p { font-weight: bold; font-size: 1.2em; margin: 0; color: #333; }
+        .admin-btn {
+            background: #ff6b6b; color: white; border: none; padding: 8px 15px;
+            border-radius: 5px; cursor: pointer; font-size: 0.9em; margin-bottom: 20px;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="setup-screen" style="max-width: 600px; margin: 50px auto; text-align: center;">
+    <h2>Configuration (Enseignant)</h2>
+    <p>Sélectionnez la classe pour cette tablette/ordinateur :</p>
+    <select id="student-class-select" style="padding: 10px; font-size: 16px; margin-bottom: 20px; min-width: 200px;"></select>
+    <br>
+    <button class="cat-btn cat-green" onclick="launchStudentMode()">Lancer le mode classe</button>
+</div>
+
+<div id="student-app" style="display:none; text-align: center;">
+    <h1 id="welcome-msg">Qui es-tu ?</h1>
+    <div class="student-grid" id="student-grid"></div>
+
+    <div id="exercise-menu" class="hidden" style="margin-top: 50px;">
+        <h2>Bonjour <span id="student-name-display" style="color:#e67e22;"></span> ! Choisis ton activité :</h2>
+        <nav class="categories-nav" style="display: flex; gap: 20px; justify-content: center; margin-top: 30px;">
+            <a href="#" onclick="startExercise('classification')" class="cat-btn cat-orange">Classification</a>
+            <a href="#" onclick="startExercise('seriation')" class="cat-btn cat-green">Sériation</a>
+            <a href="#" onclick="startExercise('conservation')" class="cat-btn cat-pink">Conservation</a>
+            <a href="#" onclick="startExercise('combinatoire')" class="cat-btn cat-coral" >Combinatoire</a>
+        </nav>
+        <button onclick="logoutStudent()" style="margin-top:50px; background: #999; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Changer d'élève</button>
+    </div>
+</div>
+
+<script>
+    let currentClassId = null;
+
+    async function init() {
+        // 1. Vérifier si un ID de classe est passé dans l'URL (ex: /student-area?classId=5)
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramClassId = urlParams.get('classId');
+
+        if (paramClassId) {
+            currentClassId = paramClassId;
+            // On sauvegarde dans le localStorage pour que l'ID persiste si on rafraîchit la page
+            localStorage.setItem('currentClassId', currentClassId);
+            showStudentApp();
+            return;
+        }
+
+        const teacherId = localStorage.getItem('teacherId');
+
+        // SYNCHRO : On lit ce que la page Prof a écrit dans la mémoire
+        const savedClassId = localStorage.getItem('currentClassId');
+
+        // async function init() {
+        // const teacherId = localStorage.getItem('teacherId');
+
+        // SYNCHRO : On lit ce que la page Prof a écrit dans la mémoire
+        //  const savedClassId = localStorage.getItem('currentClassId');
+
+        const savedStudentId = sessionStorage.getItem('currentStudentId');
+        const savedStudentName = sessionStorage.getItem('currentStudentName');
+
+        // Cas A : Retour d'exercice
+        if (savedClassId && savedStudentId && savedStudentName) {
+            currentClassId = savedClassId;
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('student-app').style.display = 'block';
+            showExerciseMenu(savedStudentName);
+            return;
+        }
+
+        // Cas B : Classe connue (via Prof ou cache)
+        if (savedClassId) {
+            currentClassId = savedClassId;
+            showStudentApp();
+            return;
+        }
+
+        // Cas C : Setup manuel
+        if(!teacherId) return;
+
+        try {
+            const res = await fetch(`/api/classes/${teacherId}`);
+            const classes = await res.json();
+            const select = document.getElementById('student-class-select');
+            select.innerHTML = '<option value="">-- Choisir une classe --</option>';
+            classes.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id; opt.text = c.name;
+                select.add(opt);
+            });
+        } catch (e) { console.error("Erreur init:", e); }
+    }
+
+    async function launchStudentMode() {
+        const select = document.getElementById('student-class-select');
+        currentClassId = select.value;
+        if (!currentClassId) { alert("Veuillez sélectionner une classe."); return; }
+        localStorage.setItem('currentClassId', currentClassId);
+        showStudentApp();
+    }
+
+    function resetClass() {
+        if(confirm("Changer de classe ?")) {
+            localStorage.removeItem('currentClassId');
+            sessionStorage.clear();
+            location.reload();
+        }
+    }
+
+    function showStudentApp() {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('student-app').style.display = 'block';
+        document.getElementById('student-grid').style.display = 'flex';
+        document.getElementById('welcome-msg').style.display = 'block';
+        document.getElementById('exercise-menu').style.display = 'none';
+
+        // --- MISE EN COMMENTAIRE POUR DÉSACTIVER LE BOUTON ADMIN ---
+        // document.querySelector('.admin-btn').style.display = 'inline-block';
+
+        loadStudentsForGrid();
+    }
+
+    async function loadStudentsForGrid() {
+        try {
+            const res = await fetch(`/api/students/${currentClassId}`);
+            const students = await res.json();
+            const grid = document.getElementById('student-grid');
+            grid.innerHTML = '';
+
+            if (students.length === 0) {
+                grid.innerHTML = "<p>Aucun élève trouvé dans cette classe.</p>";
+                return;
+            }
+
+            students.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'student-slot';
+
+                // Gestion image (espaces -> underscores)
+                let nomFichier = s.animal_image ? s.animal_image.split(' ').join('_') : 'default';
+                let imgSrc = `/images/animaux/${nomFichier}.png`;
+
+                div.innerHTML = `
+                    <img src="${imgSrc}" alt="${s.name}" onerror="this.src='/images/animaux/default.png'; this.style.opacity='0.5';">
+                    <p>${s.name}</p>
+                `;
+                div.onclick = () => selectStudent(s);
+                grid.appendChild(div);
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    function selectStudent(student) {
+        sessionStorage.setItem('currentStudentId', student.id);
+        sessionStorage.setItem('currentStudentName', student.name);
+        showExerciseMenu(student.name);
+    }
+
+    function showExerciseMenu(studentName) {
+        document.getElementById('student-grid').style.display = 'none';
+        document.getElementById('welcome-msg').style.display = 'none';
+
+        // --- MISE EN COMMENTAIRE POUR DÉSACTIVER LE BOUTON ADMIN ---
+        // document.querySelector('.admin-btn').style.display = 'none';
+
+        const menu = document.getElementById('exercise-menu');
+        menu.style.display = 'block';
+        menu.classList.remove('hidden');
+        document.getElementById('student-name-display').textContent = studentName;
+    }
+
+    function startExercise(type) { window.location.href = `/${type}`; }
+
+    function logoutStudent() {
+        sessionStorage.removeItem('currentStudentId');
+        sessionStorage.removeItem('currentStudentName');
+        showStudentApp();
+    }
+
+    init();
+</script>
+</body>
+</html>

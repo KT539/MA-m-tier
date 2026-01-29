@@ -1,0 +1,225 @@
+/* Page classification form */
+:root {
+    --bg-color: #fff6c9;
+    --container-bg: #ffffff;
+    --primary-text: #333333;
+    --accent-coral: #ff866d;
+    --accent-orange: #ffb347;
+    --accent-green: #90ee90;
+    --border-color: #333333;
+    --shadow-color: #000000;
+    --radius: 10px;
+    --transition: all 0.2s ease-in-out;
+}
+* {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+/* Base */
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Container */
+.container {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--container-bg);
+    padding: 60px 40px;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 600px;
+    width: 100%;
+    position: relative;
+    border: 2px solid var(--border-color)
+}
+
+h1 {
+    color: var(--primary-text);
+    margin-bottom: 10px;
+    font-size: 2.5em;
+}
+
+.category-label {
+    font-size: 1.3em;
+    color: var(--accent-coral);
+    font-weight: bold;
+    margin-bottom: 35px;
+    font-weight: 700;
+}
+
+/* Formulaire */
+.form-group {
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--primary-text);
+}
+
+select {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    outline: none;
+    transition: var(--transition)
+}
+
+/* Boutons */
+.answer-selection {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.answer-selection input[type="radio"] {
+    display: none;
+}
+
+.radio-card  {
+    display: inline-block;
+    padding: 15px 30px;
+    border: 2px solid #333;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 2rem;
+    font-weight: bold;
+    transition: all 0.2s;
+    background: white;
+    box-shadow: 2px 2px 0px #000;
+}
+
+.radio-card-text {
+    width: 100%;
+    padding: 15px 10px;
+    font-size: 1rem;
+    color: var(--primary-text);
+}
+
+.radio-card:hover, .radio-card-text:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+input[type="radio"]:checked + .radio-card {
+    background-color: var(--accent-green);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+input[type="radio"]:checked + .radio-card-text {
+    background-color: var(--accent-orange);
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0px var(--shadow-color);
+}
+
+/* Bouton de validation */
+.cat-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 15px 40px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--shadow-color);
+    cursor: pointer;
+    color: black;
+    font-weight: bold;
+    font-size: 1.3rem;
+    box-shadow: 3px 3px 0px var(--shadow-color);
+    text-decoration: none;
+    transition: transform 0.1s;
+}
+
+.cat-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #000;
+}
+
+.cat-orange { background-color: var(--accent-orange); }
+
+.cat-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--shadow-color);
+}
+
+.cat-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px var(--shadow-color);
+}
+/* Navigation */
+.arrow {
+    width: 30px;
+    height: 30px;
+    background: dimgrey;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    cursor: pointer;
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    transition: var(--transition)
+}
+
+.arrow:hover {
+    background: var(--border-color);
+    transform: scale(1.1);
+}
+/* Responsive */
+@media (max-width: 1024px) {
+    .container {
+        max-width: 90%;
+        padding: 50px 30px;
+    }
+
+    h1 { font-size: 2.2rem; }
+}
+
+@media (max-width: 767px) {
+    .container {
+        padding: 40px 20px;
+        margin: 10px;
+    }
+
+    h1 { font-size: 1.8rem; }
+
+    .category-label { font-size: 1.1rem; }
+
+    .answer-selection {
+        gap: 10px;
+    }
+
+    .radio-card {
+        padding: 10px 20px;
+        font-size: 1.5rem;
+    }
+
+    .cat-btn {
+        width: 100%;
+        padding: 15px 20px;
+    }
+
+    .arrow {
+        top: 15px;
+        left: 15px;
+        width: 25px;
+        height: 25px;
+    }
+}
